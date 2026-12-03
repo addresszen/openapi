@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.3.1 (2026-12-03)
+
+### Patch Changes
+
+- Add Go and Ruby code samples to every operation
+- Use a US licensee in the licensee examples
+- Drop a misspelt parameter pointer from `bias_city` and note the `limit` cap
+- Copy fixes
+
 ## 4.3.0 (2026-11-26)
 
 ### Minor Changes

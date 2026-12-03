@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 4.3.0
+  version: 4.3.1
   license:
     name: Copyright (C) IDDQD Limited - All Rights Reserved
     url: https://terms.addresszen.com
@@ -47,7 +47,7 @@ info:
 
     | Credential | Looks like | Authenticates | Exposure |
     | --- | --- | --- | --- |
-    | API Key | `ak_test` | Address, postcode and place lookups. Every billable request | Usable in a browser. Restrict it with allowed URLs |
+    | API Key | `ak_test` | Address, postal code and place lookups. Every billable request | Usable in a browser. Restrict it with allowed URLs |
     | Management Key | `uk_...` | Managing a key under `/keys/{key}`: usage, licensees, configs | Secret. Server side only |
 
     Requests that manage a key, under `/keys/{key}`, take your **Management Key** instead: `Authorization: Bearer uk_...`. The API key is already in the path. The management key was previously called the user token.
@@ -316,17 +316,20 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.key_availability("ak_test").result
         - lang: PHP
           label: PHP
           source: |
             <?php
             $response = file_get_contents("https://api.addresszen.com/v1/keys/ak_test");
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.KeyAvailability(context.Background(), \"ak_test\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/details:
     get:
       tags:
@@ -391,12 +394,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/details")
-            uri.query = URI.encode_www_form(user_token: "uk_secret")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.key_details("ak_test").result
         - lang: PHP
           label: PHP
           source: |
@@ -408,6 +410,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.KeyDetails(context.Background(), \"ak_test\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
     put:
       tags:
         - Keys
@@ -496,21 +501,16 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/details?user_token=uk_secret")
-            body = {
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.update_key_details(
+              "ak_test",
               name: "My Updated Key",
-              daily_limit: {
-                limit: 1000,
-              },
-              notifications: {
-                enabled: true,
-              },
-            }
-            response = Net::HTTP.put(uri, body.to_json, "Content-Type" => "application/json")
-            result = JSON.parse(response.body)["result"]
+              daily_limit: { limit: 1000 },
+              notifications: { enabled: true }
+            ).result
         - lang: PHP
           label: PHP
           source: |
@@ -531,6 +531,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.UpdateKeyDetails(context.Background(), \"ak_test\", addresszen.UpdateKeyDetailsBody{\n\t\tName:          new(\"My Updated Key\"),\n\t\tDailyLimit:    map[string]any{\"limit\": 1000},\n\t\tNotifications: map[string]any{\"enabled\": true},\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/usage:
     get:
       tags:
@@ -597,12 +600,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/usage")
-            uri.query = URI.encode_www_form(user_token: "uk_secret")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.key_usage("ak_test").result
         - lang: PHP
           label: PHP
           source: |
@@ -614,6 +616,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.KeyUsage(context.Background(), \"ak_test\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/lookups:
     get:
       tags:
@@ -707,12 +712,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/lookups")
-            uri.query = URI.encode_www_form(user_token: "uk_secret")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            csv = client.key_logs("ak_test")
         - lang: PHP
           label: PHP
           source: |
@@ -724,6 +728,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tcsv, err := client.KeyLogs(context.Background(), \"ak_test\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Print(csv)\n}\n"
   /verify/addresses:
     post:
       tags:
@@ -845,15 +852,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/verify/addresses")
-            body = {
-              query: "123 Main St, Springfield, IL 62701",
-            }
-            response = Net::HTTP.post(uri, body.to_json, "Authorization" => 'api_key="ak_test"', "Content-Type" => "application/json")
-            result = JSON.parse(response.body)["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.address_verify(query: "123 Main St, Springfield, IL 62701").result
         - lang: PHP
           label: PHP
           source: |
@@ -868,6 +871,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.AddressVerify(context.Background(), addresszen.AddressVerifyBody{\n\t\tQuery: \"123 Main St, Springfield, IL 62701\",\n\t}, nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result.Variant())\n}\n"
   /autocomplete/addresses:
     get:
       tags:
@@ -1058,12 +1064,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/autocomplete/addresses")
-            uri.query = URI.encode_www_form(api_key: "ak_test", query: "1600 Pennsylvania")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.find_address(query: "1600 Pennsylvania").result
         - lang: PHP
           label: PHP
           source: |
@@ -1076,6 +1081,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.FindAddress(context.Background(), &addresszen.FindAddressParams{\n\t\tQuery: \"1600 Pennsylvania\",\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /autocomplete/addresses/{address}/usa:
     get:
       tags:
@@ -1175,12 +1183,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/autocomplete/addresses/usps_V118834572%7C310%7C%7C3191/usa")
-            uri.query = URI.encode_www_form(api_key: "ak_test")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.retrieve_address("usps_V118834572|310||3191").result
         - lang: PHP
           label: PHP
           source: |
@@ -1192,6 +1199,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.RetrieveAddress(context.Background(), \"usps_V118834572|310||3191\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /places:
     get:
       tags:
@@ -1313,12 +1323,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/places")
-            uri.query = URI.encode_www_form(api_key: "ak_test", query: "london")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.find_place(query: "london").result
         - lang: PHP
           label: PHP
           source: |
@@ -1331,6 +1340,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.FindPlace(context.Background(), &addresszen.FindPlaceParams{\n\t\tQuery: \"london\",\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfor _, hit := range res.Result.Hits {\n\t\tfmt.Printf(\"%+v\\n\", hit.Variant())\n\t}\n}\n"
   /places/{place}:
     get:
       tags:
@@ -1559,12 +1571,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/places/geonames_2643743")
-            uri.query = URI.encode_www_form(api_key: "ak_test")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.resolve_place("geonames_2643743").result
         - lang: PHP
           label: PHP
           source: |
@@ -1576,12 +1587,15 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.ResolvePlace(context.Background(), \"geonames_2643743\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/licensees:
     get:
       tags:
         - Licensees
       summary: List
-      description: Returns a key's licensees, oldest first, up to 100 per request. The list omits canceled licensees. The key must be enabled for sub-licensing.
+      description: Returns a key's licensees, oldest first, up to 100 per request. The list omits canceled licensees. The key must be enabled for sublicensing.
       operationId: ListLicensees
       security:
         - ManagementKey: []
@@ -1648,12 +1662,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/licensees")
-            uri.query = URI.encode_www_form(user_token: "uk_secret")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.list_licensees("ak_test").result
         - lang: PHP
           label: PHP
           source: |
@@ -1665,11 +1678,14 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.ListLicensees(context.Background(), \"ak_test\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
     post:
       tags:
         - Licensees
       summary: Create
-      description: Creates a licensee on a key and returns it with its generated `sl_` key. The key must be enabled for sub-licensing.
+      description: Creates a licensee on a key and returns it with its generated `sl_` key. The key must be enabled for sublicensing.
       operationId: CreateLicensee
       security:
         - ManagementKey: []
@@ -1702,9 +1718,9 @@ paths:
             curl -X POST 'https://api.addresszen.com/v1/keys/ak_test/licensees?user_token=uk_secret' \
               -H 'Content-Type: application/json' \
               -d '{
-                "name": "Qwerty Widgets Limited",
-                "address": "12 High Street, Manchester",
-                "postcode": "BR8 7RE",
+                "name": "Acme Inc",
+                "address": "1010 Cauthen Ln, Alamogordo, NM",
+                "postcode": "88310",
                 "whitelist": [],
                 "daily": {
                   "limit": 10000
@@ -1721,9 +1737,9 @@ paths:
               client,
               path: { key: 'ak_test' },
               body: {
-                name: 'Qwerty Widgets Limited',
-                address: '12 High Street, Manchester',
-                postcode: 'BR8 7RE',
+                name: 'Acme Inc',
+                address: '1010 Cauthen Ln, Alamogordo, NM',
+                postcode: '88310',
                 whitelist: [],
                 daily: {
                   limit: 10000,
@@ -1740,30 +1756,27 @@ paths:
                 result = client.create_licensee(
                     "ak_test",
                     user_token="uk_secret",
-                    name="Qwerty Widgets Limited",
-                    address="12 High Street, Manchester",
-                    postcode="BR8 7RE",
+                    name="Acme Inc",
+                    address="1010 Cauthen Ln, Alamogordo, NM",
+                    postcode="88310",
                     whitelist=[],
                     daily={"limit": 10000},
                 )
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/licensees?user_token=uk_secret")
-            body = {
-              name: "Qwerty Widgets Limited",
-              address: "12 High Street, Manchester",
-              postcode: "BR8 7RE",
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.create_licensee(
+              "ak_test",
+              name: "Acme Inc",
+              address: "1010 Cauthen Ln, Alamogordo, NM",
+              postcode: "88310",
               whitelist: [],
-              daily: {
-                limit: 10000,
-              },
-            }
-            response = Net::HTTP.post(uri, body.to_json, "Content-Type" => "application/json")
-            result = JSON.parse(response.body)["result"]
+              daily: { limit: 10000 }
+            ).result
         - lang: PHP
           label: PHP
           source: |
@@ -1773,9 +1786,9 @@ paths:
               CURLOPT_POST => true,
               CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
               CURLOPT_POSTFIELDS => json_encode([
-                "name" => "Qwerty Widgets Limited",
-                "address" => "12 High Street, Manchester",
-                "postcode" => "BR8 7RE",
+                "name" => "Acme Inc",
+                "address" => "1010 Cauthen Ln, Alamogordo, NM",
+                "postcode" => "88310",
                 "whitelist" => [],
                 "daily" => [
                   "limit" => 10000,
@@ -1784,6 +1797,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.CreateLicensee(context.Background(), \"ak_test\", addresszen.CreateLicenseeBody{\n\t\tName:      new(\"Acme Inc\"),\n\t\tAddress:   new(\"1010 Cauthen Ln, Alamogordo, NM\"),\n\t\tPostcode:  new(\"88310\"),\n\t\tWhitelist: new([]string{}),\n\t\tDaily:     map[string]any{\"limit\": 10000},\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/licensees/{licensee}:
     get:
       tags:
@@ -1843,12 +1859,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/licensees/sl_ijoiqsxeQgXW2gkiE0X94")
-            uri.query = URI.encode_www_form(user_token: "uk_secret")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.retrieve_licensee("ak_test", "sl_ijoiqsxeQgXW2gkiE0X94").result
         - lang: PHP
           label: PHP
           source: |
@@ -1860,6 +1875,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.RetrieveLicensee(context.Background(), \"ak_test\", \"sl_ijoiqsxeQgXW2gkiE0X94\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
     delete:
       tags:
         - Licensees
@@ -1937,12 +1955,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/licensees/sl_ijoiqsxeQgXW2gkiE0X94?user_token=uk_secret")
-            Net::HTTP.start(uri.host, use_ssl: true) do |http|
-              http.delete(uri.request_uri)
-            end
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.delete_licensee("ak_test", "sl_ijoiqsxeQgXW2gkiE0X94").result
         - lang: PHP
           label: PHP
           source: |
@@ -1953,6 +1970,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             curl_exec($ch);
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.DeleteLicensee(context.Background(), \"ak_test\", \"sl_ijoiqsxeQgXW2gkiE0X94\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
     post:
       tags:
         - Licensees
@@ -2027,17 +2047,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/licensees/sl_ijoiqsxeQgXW2gkiE0X94?user_token=uk_secret")
-            body = {
-              daily: {
-                limit: 20000,
-              },
-            }
-            response = Net::HTTP.post(uri, body.to_json, "Content-Type" => "application/json")
-            result = JSON.parse(response.body)["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.update_licensee("ak_test", "sl_ijoiqsxeQgXW2gkiE0X94", daily: { limit: 20000 }).result
         - lang: PHP
           label: PHP
           source: |
@@ -2054,6 +2068,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.UpdateLicensee(context.Background(), \"ak_test\", \"sl_ijoiqsxeQgXW2gkiE0X94\", addresszen.UpdateLicenseeBody{\n\t\tDaily: map[string]any{\"limit\": 20000},\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/licensees/{licensee}/regenerate-key:
     post:
       tags:
@@ -2107,12 +2124,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/licensees/sl_ijoiqsxeQgXW2gkiE0X94/regenerate-key?user_token=uk_secret")
-            response = Net::HTTP.post(uri, "")
-            result = JSON.parse(response.body)["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.regenerate_licensee_key("ak_test", "sl_ijoiqsxeQgXW2gkiE0X94").result
         - lang: PHP
           label: PHP
           source: |
@@ -2123,6 +2139,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.RegenerateLicenseeKey(context.Background(), \"ak_test\", \"sl_ijoiqsxeQgXW2gkiE0X94\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/configs:
     get:
       tags:
@@ -2180,12 +2199,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/configs")
-            uri.query = URI.encode_www_form(user_token: "uk_secret")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.list_configs("ak_test").result
         - lang: PHP
           label: PHP
           source: |
@@ -2197,6 +2215,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.ListConfigs(context.Background(), \"ak_test\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
     post:
       tags:
         - Configs
@@ -2270,16 +2291,15 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/configs?user_token=uk_secret")
-            body = {
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.create_config(
+              "ak_test",
               name: "woocommerce",
-              payload: '{"removeOrganisation": false}',
-            }
-            response = Net::HTTP.post(uri, body.to_json, "Content-Type" => "application/json")
-            result = JSON.parse(response.body)["result"]
+              payload: '{"removeOrganisation": false}'
+            ).result
         - lang: PHP
           label: PHP
           source: |
@@ -2295,6 +2315,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.CreateConfig(context.Background(), \"ak_test\", addresszen.CreateConfigBody{\n\t\tName:    \"woocommerce\",\n\t\tPayload: `{\"removeOrganisation\": false}`,\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /keys/{key}/configs/{config}:
     get:
       tags:
@@ -2357,12 +2380,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/configs/woocommerce")
-            uri.query = URI.encode_www_form(user_token: "uk_secret")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.retrieve_config("ak_test", "woocommerce").result
         - lang: PHP
           label: PHP
           source: |
@@ -2374,6 +2396,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.RetrieveConfig(context.Background(), \"ak_test\", \"woocommerce\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
     delete:
       tags:
         - Configs
@@ -2457,12 +2482,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/configs/woocommerce?user_token=uk_secret")
-            Net::HTTP.start(uri.host, use_ssl: true) do |http|
-              http.delete(uri.request_uri)
-            end
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.delete_config("ak_test", "woocommerce").result
         - lang: PHP
           label: PHP
           source: |
@@ -2473,6 +2497,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             curl_exec($ch);
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.DeleteConfig(context.Background(), \"ak_test\", \"woocommerce\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
     post:
       tags:
         - Configs
@@ -2551,15 +2578,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/keys/ak_test/configs/woocommerce?user_token=uk_secret")
-            body = {
-              payload: '{"removeOrganisation": true}',
-            }
-            response = Net::HTTP.post(uri, body.to_json, "Content-Type" => "application/json")
-            result = JSON.parse(response.body)["result"]
+            client = AddressZen::Client.new(api_key: "ak_test", management_key: "uk_secret")
+            result = client.update_config("ak_test", "woocommerce", payload: '{"removeOrganisation": true}').result
         - lang: PHP
           label: PHP
           source: |
@@ -2574,6 +2597,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\", addresszen.WithManagementKey(\"uk_secret\"))\n\tres, err := client.UpdateConfig(context.Background(), \"ak_test\", \"woocommerce\", addresszen.UpdateConfigBody{\n\t\tPayload: new(`{\"removeOrganisation\": true}`),\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result)\n}\n"
   /emails:
     get:
       tags:
@@ -2659,12 +2685,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/emails")
-            uri.query = URI.encode_www_form(api_key: "ak_test", query: "foo@domain.com")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.email_validation(query: "foo@domain.com").result
         - lang: PHP
           label: PHP
           source: |
@@ -2677,6 +2702,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.EmailValidation(context.Background(), \"foo@domain.com\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result.Variant())\n}\n"
   /phone_numbers:
     get:
       tags:
@@ -2784,12 +2812,11 @@ paths:
         - lang: Ruby
           label: Ruby
           source: |
-            require "net/http"
-            require "json"
+            # gem install addresszen
+            require "addresszen"
 
-            uri = URI("https://api.addresszen.com/v1/phone_numbers")
-            uri.query = URI.encode_www_form(api_key: "ak_test", query: "02071128019")
-            result = JSON.parse(Net::HTTP.get(uri))["result"]
+            client = AddressZen::Client.new(api_key: "ak_test")
+            result = client.phone_number_validation(query: "02071128019").result
         - lang: PHP
           label: PHP
           source: |
@@ -2802,6 +2829,9 @@ paths:
               ])
             );
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.PhoneNumberValidation(context.Background(), \"02071128019\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result.Variant())\n}\n"
   /sign_up:
     post:
       tags:
@@ -2983,6 +3013,9 @@ paths:
               CURLOPT_RETURNTRANSFER => true,
             ]);
             $result = json_decode(curl_exec($ch), true)["result"];
+        - lang: Go
+          label: Go
+          source: "package main\n\nimport (\n\t\"bytes\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"net/http\"\n)\n\nfunc main() {\n\tbody, err := json.Marshal(map[string]string{\n\t\t\"email\":                \"user@example.com\",\n\t\t\"name\":                 \"Jane Smith\",\n\t\t\"org_name\":             \"Example Corp\",\n\t\t\"org_address_line_one\": \"10 Example Street\",\n\t\t\"org_post_town\":        \"London\",\n\t\t\"org_postcode\":         \"SW1A 1AA\",\n\t\t\"org_country_code\":     \"GB\",\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tresp, err := http.Post(\"https://api.addresszen.com/v1/sign_up\", \"application/json\", bytes.NewReader(body))\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tdefer resp.Body.Close()\n\tvar data map[string]any\n\tif err := json.NewDecoder(resp.Body).Decode(&data); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", data[\"result\"])\n}\n"
   /sign_up/{cli_token}:
     get:
       tags:
@@ -3120,6 +3153,9 @@ paths:
             <?php
             $response = file_get_contents("https://api.addresszen.com/v1/sign_up/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...");
             $result = json_decode($response, true)["result"];
+        - lang: Go
+          label: Go
+          source: "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"net/http\"\n)\n\nfunc main() {\n\tresp, err := http.Get(\"https://api.addresszen.com/v1/sign_up/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tdefer resp.Body.Close()\n\tvar data map[string]any\n\tif err := json.NewDecoder(resp.Body).Decode(&data); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", data[\"result\"])\n}\n"
 components:
   securitySchemes:
     ApiKey:
@@ -3303,7 +3339,7 @@ components:
 
         Specifies the maximum number of records to retrieve.
 
-        By default the limit is 10. Requesting a larger result set adds latency.
+        By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
     BiasLonLatParam:
       name: bias_lonlat
       in: query
@@ -3468,7 +3504,7 @@ components:
       description: |
         **Bias by city**
 
-        Boost addresses in the named city, town or locality. Case, spaces and accents are ignored. For UK addresses use `bias_posttown`.
+        Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
       example: San Francisco
     BiasStateParam:
       name: bias_state
@@ -4624,7 +4660,7 @@ components:
         geo_coded:
           type: boolean
           description: |
-            Indicates whether the address was geo-coded
+            Indicates whether the address was geocoded
         lacs_indicator:
           type: string
           description: |
@@ -14896,7 +14932,7 @@ components:
         fit:
           type: number
           description: |
-            A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and zip code. Its confidence score will be less than 1 however because it is missing some crucial elements.
+            A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and ZIP code. Its confidence score will be less than 1 however because it is missing some crucial elements.
           maximum: 1
           minimum: 0
         confidence:
@@ -15524,14 +15560,14 @@ components:
           description: Timestamp for when the licensee was created
         name:
           type: string
-          example: Qwerty Widgets Limited
+          example: Acme Inc
           description: Licensee individual or organisation name
         address:
-          example: 12 High Street, Manchester
+          example: 1010 Cauthen Ln, Alamogordo, NM
           type: string
           description: Licensee's first, second and third line address as well as post town concatenated by commas
         postcode:
-          example: BR8 7RE
+          example: '88310'
           type: string
           description: Licensee's postcode
         whitelist:
@@ -15609,14 +15645,14 @@ components:
       properties:
         name:
           type: string
-          example: Qwerty Widgets Limited
+          example: Acme Inc
           description: Licensee individual or organisation name
         address:
-          example: 12 High Street, Manchester
+          example: 1010 Cauthen Ln, Alamogordo, NM
           type: string
           description: Licensee's first, second and third line address as well as post town concatenated by commas
         postcode:
-          example: BR8 7RE
+          example: '88310'
           type: string
           description: Licensee's postcode
         whitelist:

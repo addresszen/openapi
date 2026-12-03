@@ -302,13 +302,13 @@ export interface paths {
         };
         /**
          * List
-         * @description Returns a key's licensees, oldest first, up to 100 per request. The list omits canceled licensees. The key must be enabled for sub-licensing.
+         * @description Returns a key's licensees, oldest first, up to 100 per request. The list omits canceled licensees. The key must be enabled for sublicensing.
          */
         get: operations["ListLicensees"];
         put?: never;
         /**
          * Create
-         * @description Creates a licensee on a key and returns it with its generated `sl_` key. The key must be enabled for sub-licensing.
+         * @description Creates a licensee on a key and returns it with its generated `sl_` key. The key must be enabled for sublicensing.
          */
         post: operations["CreateLicensee"];
         delete?: never;
@@ -1391,7 +1391,7 @@ export interface components {
             firm: string;
             /** @description Letter codes returned by ZIP+4 encoding. Empty string if not present */
             footnotes: string;
-            /** @description Indicates whether the address was geo-coded */
+            /** @description Indicates whether the address was geocoded */
             geo_coded: boolean;
             /**
              * @description Indicates whether a record may benefit from LACS processing.
@@ -8360,7 +8360,7 @@ export interface components {
             match: components["schemas"]["UsaCassVerifiedAddress"] | components["schemas"]["Address"];
             /** @description The number of addresses we matched to the input. We return the closest match by default. */
             count: number;
-            /** @description A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and zip code. Its confidence score will be less than 1 however because it is missing some crucial elements. */
+            /** @description A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and ZIP code. Its confidence score will be less than 1 however because it is missing some crucial elements. */
             fit: number;
             /** @description A confidence score represented as a number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements. */
             confidence: number;
@@ -8786,17 +8786,17 @@ export interface components {
             createdAt: string;
             /**
              * @description Licensee individual or organisation name
-             * @example Qwerty Widgets Limited
+             * @example Acme Inc
              */
             name: string;
             /**
              * @description Licensee's first, second and third line address as well as post town concatenated by commas
-             * @example 12 High Street, Manchester
+             * @example 1010 Cauthen Ln, Alamogordo, NM
              */
             address: string;
             /**
              * @description Licensee's postcode
-             * @example BR8 7RE
+             * @example 88310
              */
             postcode: string;
             /**
@@ -8851,17 +8851,17 @@ export interface components {
         LicenseeEditable: {
             /**
              * @description Licensee individual or organisation name
-             * @example Qwerty Widgets Limited
+             * @example Acme Inc
              */
             name?: string;
             /**
              * @description Licensee's first, second and third line address as well as post town concatenated by commas
-             * @example 12 High Street, Manchester
+             * @example 1010 Cauthen Ln, Alamogordo, NM
              */
             address?: string;
             /**
              * @description Licensee's postcode
-             * @example BR8 7RE
+             * @example 88310
              */
             postcode?: string;
             /**
@@ -9256,7 +9256,7 @@ export interface components {
          *
          *     Specifies the maximum number of records to retrieve.
          *
-         *     By default the limit is 10. Requesting a larger result set adds latency.
+         *     By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
          * @example 5
          */
         LimitParam: number;
@@ -9354,7 +9354,7 @@ export interface components {
         /**
          * @description **Bias by city**
          *
-         *     Boost addresses in the named city, town or locality. Case, spaces and accents are ignored. For UK addresses use `bias_posttown`.
+         *     Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
          * @example San Francisco
          */
         BiasCityParam: string;
@@ -9895,7 +9895,7 @@ export interface operations {
                  *
                  *     Specifies the maximum number of records to retrieve.
                  *
-                 *     By default the limit is 10. Requesting a larger result set adds latency.
+                 *     By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
                  * @example 5
                  */
                 limit?: components["parameters"]["LimitParam"];
@@ -9993,7 +9993,7 @@ export interface operations {
                 /**
                  * @description **Bias by city**
                  *
-                 *     Boost addresses in the named city, town or locality. Case, spaces and accents are ignored. For UK addresses use `bias_posttown`.
+                 *     Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
                  * @example San Francisco
                  */
                 bias_city?: components["parameters"]["BiasCityParam"];
@@ -10314,7 +10314,7 @@ export interface operations {
                  *
                  *     Specifies the maximum number of records to retrieve.
                  *
-                 *     By default the limit is 10. Requesting a larger result set adds latency.
+                 *     By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
                  * @example 5
                  */
                 limit?: components["parameters"]["LimitParam"];
