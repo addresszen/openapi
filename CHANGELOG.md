@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.4.0 (2026-12-04)
+
+### Minor Changes
+
+- Document the test values `test@iddqd.org` on `GET /emails` and `+12025550100` on `GET /phone_numbers`. Each returns a fixed result, costs no lookup and needs no email or phone licence, and is now the example for its operation
+- Add the `remove_firm` parameter to address verification and USA autocomplete retrieve. It drops firm names from the address lines
+- `Carrier.network_type` can be `null`. Counts and the `deleted` flag on delete responses are typed `integer`
+- Wording fixes to field and operation descriptions
+
+## 4.3.2 (2026-12-04)
+
+### Patch Changes
+
+- Use an address that verifies in the address verification examples
+- Stop promising `fit` and `confidence` diverge on partial addresses
+- Describe parameters without querystring syntax and drop pointers to parameters this API does not have
+
 ## 4.3.1 (2026-12-03)
 
 ### Patch Changes

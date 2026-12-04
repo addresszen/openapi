@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  version: 4.3.1
+  version: 4.4.0
   license:
     name: Copyright (C) IDDQD Limited - All Rights Reserved
     url: https://terms.addresszen.com
@@ -782,29 +782,29 @@ paths:
                   description: |
                     Address input to verify.
 
-                    If submitting a freeform address verification query, enter the full address. E.g. `query=123 Main St, Springfield, CO, 81073`
+                    For a freeform query, enter the full address, e.g. `1010 Cauthen Ln, Alamogordo, NM 88310`.
 
                     Otherwise, query can be accompanied with the following address components:
                     - `zip_code`
                     - `city` and `state`
 
-                    If you supply `zip_code`, or `city` and `state`, omit that information from `query` and use it for the first address line only. E.g. `query=123 Main St`
-                  example: 123 Main St, Springfield, CO 81073
+                    If you supply `zip_code`, or `city` and `state`, omit that information from `query` and use it for the first address line only, e.g. `1010 Cauthen Ln`.
+                  example: 1010 Cauthen Ln, Alamogordo, NM 88310
                 zip_code:
                   type: string
                   description: |
-                    Specify the ZIP code of an address. The following formats are accepted: `81073-1119`, `810731119`, `81073`.
-                  example: 81073-1119
+                    Specify the ZIP code of an address. The following formats are accepted: `88310-5631`, `883105631`, `88310`.
+                  example: 88310-5631
                 city:
                   type: string
                   description: |
                     City of an address.
-                  example: Springfield
+                  example: Alamogordo
                 state:
                   type: string
                   description: |
                     State of an address. For the US, use the 2-letter state abbreviation.
-                  example: CO
+                  example: NM
       responses:
         '200':
           description: Success
@@ -1231,7 +1231,7 @@ paths:
         - $ref: '#/components/parameters/ApiKeyParam'
         - name: query
           in: query
-          description: Specifies the place to query. Can be shortened to `q=`
+          description: Specifies the place to query. `q` is accepted as an alias.
           style: form
           explode: false
           schema:
@@ -1612,7 +1612,7 @@ paths:
         - $ref: '#/components/parameters/LimitParam'
         - name: query
           in: query
-          description: Filter results by licensee name. Can be shortened to `q=`
+          description: Filter results by licensee name. `q` is accepted as an alias.
           style: form
           explode: false
           schema:
@@ -2611,6 +2611,8 @@ paths:
         Requires an API Key licensed for email validation. A query over 320 characters is rejected.
 
         A validated address decrements your lookup balance. An address the API cannot check returns `unknown` and costs no lookup. An address whose domain does not resolve, or publishes no MX records, returns `not_deliverable` and also costs no lookup. Only those two domain failures populate `suggestions`. Every other response returns an empty list.
+
+        Use `test@iddqd.org` to test your integration. It always returns the same `deliverable` response, costs no lookup and needs no email validation licence. The query is matched ignoring case and surrounding whitespace.
       operationId: EmailValidation
       security:
         - ApiKey: []
@@ -2624,6 +2626,7 @@ paths:
           style: form
           schema:
             type: string
+            example: test@iddqd.org
           allowReserved: true
         - $ref: '#/components/parameters/TagsParam'
       responses:
@@ -2641,7 +2644,7 @@ paths:
                       deliverable: true
                       catchall: false
                       free: false
-                      role: true
+                      role: false
                       disposable: false
                       suggestions: []
                     code: 2000
@@ -2656,13 +2659,13 @@ paths:
         - lang: http
           label: URL
           source: |
-            https://api.addresszen.com/v1/emails?api_key=ak_test&query=foo@domain.com
+            https://api.addresszen.com/v1/emails?api_key=ak_test&query=test@iddqd.org
         - lang: cURL
           label: curl
           source: |
             curl -G 'https://api.addresszen.com/v1/emails' \
               -d 'api_key=ak_test' \
-              --data-urlencode 'query=foo@domain.com'
+              --data-urlencode 'query=test@iddqd.org'
         - lang: JavaScript
           label: JavaScript
           source: |
@@ -2672,7 +2675,7 @@ paths:
 
             const { data } = await emailValidation({
               client,
-              query: { query: 'foo@domain.com' },
+              query: { query: 'test@iddqd.org' },
             });
         - lang: Python
           label: Python
@@ -2681,7 +2684,7 @@ paths:
             from addresszen import AddressZen
 
             with AddressZen("ak_test") as client:
-                result = client.email_validation(query="foo@domain.com")
+                result = client.email_validation(query="test@iddqd.org")
         - lang: Ruby
           label: Ruby
           source: |
@@ -2689,7 +2692,7 @@ paths:
             require "addresszen"
 
             client = AddressZen::Client.new(api_key: "ak_test")
-            result = client.email_validation(query: "foo@domain.com").result
+            result = client.email_validation(query: "test@iddqd.org").result
         - lang: PHP
           label: PHP
           source: |
@@ -2698,13 +2701,13 @@ paths:
               "https://api.addresszen.com/v1/emails?" .
               http_build_query([
                 "api_key" => "ak_test",
-                "query" => "foo@domain.com",
+                "query" => "test@iddqd.org",
               ])
             );
             $result = json_decode($response, true)["result"];
         - lang: Go
           label: Go
-          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.EmailValidation(context.Background(), \"foo@domain.com\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result.Variant())\n}\n"
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.EmailValidation(context.Background(), \"test@iddqd.org\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result.Variant())\n}\n"
   /phone_numbers:
     get:
       tags:
@@ -2715,7 +2718,16 @@ paths:
 
         Requires an API Key licensed for phone validation.
 
-        Every query decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
+        Every query other than the test numbers below decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
+
+        Use a test number to test your integration. Each always returns the same response, costs no lookup and needs no phone validation licence.
+
+        | Test number | Response |
+        | --- | --- |
+        | `+447700900000` | A valid UK mobile number |
+        | `+12025550100` | A valid US mobile number |
+
+        Any format of a test number is accepted, such as `447700900000`, `00447700900000` or `+1 (202) 555-0100`. In a URL, encode the `+` as `%2B`.
       operationId: PhoneNumberValidation
       security:
         - ApiKey: []
@@ -2723,12 +2735,13 @@ paths:
         - $ref: '#/components/parameters/ApiKeyParam'
         - name: query
           in: query
-          description: Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, UK phone numbers should be prefixed with `+44`, `44` or `0044`.
+          description: Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, US phone numbers should be prefixed with `+1`, `1` or `001`.
           required: true
           explode: false
           style: form
           schema:
             type: string
+            example: '+12025550100'
           allowReserved: true
         - name: current_carrier
           in: query
@@ -2756,21 +2769,21 @@ paths:
                   value:
                     result:
                       valid: true
-                      national_format: 020 7112 8019
-                      international_format: +44 20 7112 8019
-                      iso_country: GBR
-                      iso_country_2: GB
-                      country: United Kingdom
+                      national_format: (202) 555-0100
+                      international_format: +1 202-555-0100
+                      iso_country: USA
+                      iso_country_2: US
+                      country: United States
                       current_carrier:
                         network_code: null
-                        name: Invomo Ltd
-                        country: GB
-                        network_type: landline
+                        name: null
+                        country: null
+                        network_type: null
                       original_carrier:
                         network_code: null
-                        name: Invomo Ltd
-                        country: GB
-                        network_type: landline
+                        name: Test Network
+                        country: US
+                        network_type: mobile
                     code: 2000
                     message: Success
         default:
@@ -2783,13 +2796,13 @@ paths:
         - lang: http
           label: URL
           source: |
-            https://api.addresszen.com/v1/phone_numbers?api_key=ak_test&query=02071128019
+            https://api.addresszen.com/v1/phone_numbers?api_key=ak_test&query=%2B12025550100
         - lang: cURL
           label: curl
           source: |
             curl -G 'https://api.addresszen.com/v1/phone_numbers' \
               -d 'api_key=ak_test' \
-              -d 'query=02071128019'
+              -d 'query=%2B12025550100'
         - lang: JavaScript
           label: JavaScript
           source: |
@@ -2799,7 +2812,7 @@ paths:
 
             const { data } = await phoneNumberValidation({
               client,
-              query: { query: '02071128019' },
+              query: { query: '+12025550100' },
             });
         - lang: Python
           label: Python
@@ -2808,7 +2821,7 @@ paths:
             from addresszen import AddressZen
 
             with AddressZen("ak_test") as client:
-                result = client.phone_number_validation(query="02071128019")
+                result = client.phone_number_validation(query="+12025550100")
         - lang: Ruby
           label: Ruby
           source: |
@@ -2816,7 +2829,7 @@ paths:
             require "addresszen"
 
             client = AddressZen::Client.new(api_key: "ak_test")
-            result = client.phone_number_validation(query: "02071128019").result
+            result = client.phone_number_validation(query: "+12025550100").result
         - lang: PHP
           label: PHP
           source: |
@@ -2825,13 +2838,13 @@ paths:
               "https://api.addresszen.com/v1/phone_numbers?" .
               http_build_query([
                 "api_key" => "ak_test",
-                "query" => "02071128019",
+                "query" => "+12025550100",
               ])
             );
             $result = json_decode($response, true)["result"];
         - lang: Go
           label: Go
-          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.PhoneNumberValidation(context.Background(), \"02071128019\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result.Variant())\n}\n"
+          source: "// go get go.addresszen.com/sdk\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\taddresszen \"go.addresszen.com/sdk\"\n)\n\nfunc main() {\n\tclient := addresszen.NewClient(\"ak_test\")\n\tres, err := client.PhoneNumberValidation(context.Background(), \"+12025550100\", nil)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tfmt.Printf(\"%+v\\n\", res.Result.Variant())\n}\n"
   /sign_up:
     post:
       tags:
@@ -3286,7 +3299,7 @@ components:
 
         Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses.
 
-        Set `remove_firm=true` to enable.
+        Set to `true` to enable.
 
         Firm fields and the `native` record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
       schema:
@@ -3365,7 +3378,7 @@ components:
 
         Biases search based on approximate geolocation of IP address.
 
-        Set `bias_ip=true` to enable.
+        Set to `true` to enable.
       schema:
         type: string
         enum:
@@ -3396,7 +3409,7 @@ components:
       description: |
         **Filter by postal code**
 
-        Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP. For UK addresses use `postcode`.
+        Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP.
       example: 94102-1234
     PostalCode2Param:
       name: postal_code_2
@@ -3432,7 +3445,7 @@ components:
       description: |
         **Filter by city**
 
-        Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses. For UK addresses use `post_town`.
+        Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses.
       example: San Francisco
     StateParam:
       name: state
@@ -3594,9 +3607,9 @@ components:
       style: form
       explode: false
       description: |-
-        **Bias by Country**
-        Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-        Bias by multiple countries with a comma separated list. E.g. `GBR,IRL`
+        **Bias by country ISO code**
+        Boost addresses in the given country, as a 3 letter ISO 3166-1 code.
+        Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
       example: GBR
       schema:
         type: string
@@ -14932,7 +14945,7 @@ components:
         fit:
           type: number
           description: |
-            A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and ZIP code. Its confidence score will be less than 1 however because it is missing some crucial elements.
+            A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. Fit and `confidence` are usually equal. Base decisions on `confidence`.
           maximum: 1
           minimum: 0
         confidence:
@@ -14952,7 +14965,7 @@ components:
           type: string
           description: |
             Primary delivery address
-          example: 123 Main St
+          example: 1010 Cauthen Ln
         address_line_two:
           type: string
           description: |
@@ -14962,17 +14975,17 @@ components:
           type: string
           description: |
             City name
-          example: Springfield
+          example: Alamogordo
         state:
           type: string
           description: |
             State name
-          example: CO
+          example: NM
         zip_code:
           type: string
           description: |
             ZIP code
-          example: 81073-1119
+          example: 88310-5631
         country_iso_2:
           type: string
           description: |
@@ -15994,6 +16007,7 @@ components:
             - shared_cost
             - uan
             - voicemail
+            - null
     PhoneNumber:
       title: Phone Number Object
       type: object
@@ -16014,11 +16028,11 @@ components:
         national_format:
           description: Phone number formatted to local standard
           type: string
-          example: 020 7112 8019
+          example: 07700 900000
         international_format:
           description: Phone number formatted to international standard
           type: string
-          example: '442071128019'
+          example: +44 7700 900000
         iso_country:
           description: Country code in 3 letter ISO format
           type: string

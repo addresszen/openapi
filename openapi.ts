@@ -431,6 +431,8 @@ export interface paths {
          *     Requires an API Key licensed for email validation. A query over 320 characters is rejected.
          *
          *     A validated address decrements your lookup balance. An address the API cannot check returns `unknown` and costs no lookup. An address whose domain does not resolve, or publishes no MX records, returns `not_deliverable` and also costs no lookup. Only those two domain failures populate `suggestions`. Every other response returns an empty list.
+         *
+         *     Use `test@iddqd.org` to test your integration. It always returns the same `deliverable` response, costs no lookup and needs no email validation licence. The query is matched ignoring case and surrounding whitespace.
          */
         get: operations["EmailValidation"];
         put?: never;
@@ -454,7 +456,16 @@ export interface paths {
          *
          *     Requires an API Key licensed for phone validation.
          *
-         *     Every query decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
+         *     Every query other than the test numbers below decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
+         *
+         *     Use a test number to test your integration. Each always returns the same response, costs no lookup and needs no phone validation licence.
+         *
+         *     | Test number | Response |
+         *     | --- | --- |
+         *     | `+447700900000` | A valid UK mobile number |
+         *     | `+12025550100` | A valid US mobile number |
+         *
+         *     Any format of a test number is accepted, such as `447700900000`, `00447700900000` or `+1 (202) 555-0100`. In a URL, encode the `+` as `%2B`.
          */
         get: operations["PhoneNumberValidation"];
         put?: never;
@@ -8360,7 +8371,7 @@ export interface components {
             match: components["schemas"]["UsaCassVerifiedAddress"] | components["schemas"]["Address"];
             /** @description The number of addresses we matched to the input. We return the closest match by default. */
             count: number;
-            /** @description A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and ZIP code. Its confidence score will be less than 1 however because it is missing some crucial elements. */
+            /** @description A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. Fit and `confidence` are usually equal. Base decisions on `confidence`. */
             fit: number;
             /** @description A confidence score represented as a number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements. */
             confidence: number;
@@ -8373,7 +8384,7 @@ export interface components {
             match_information: string;
             /**
              * @description Primary delivery address
-             * @example 123 Main St
+             * @example 1010 Cauthen Ln
              */
             address_line_one: string;
             /**
@@ -8383,17 +8394,17 @@ export interface components {
             address_line_two: string;
             /**
              * @description City name
-             * @example Springfield
+             * @example Alamogordo
              */
             city: string;
             /**
              * @description State name
-             * @example CO
+             * @example NM
              */
             state: string;
             /**
              * @description ZIP code
-             * @example 81073-1119
+             * @example 88310-5631
              */
             zip_code: string;
             /**
@@ -9082,12 +9093,12 @@ export interface components {
             valid: true;
             /**
              * @description Phone number formatted to local standard
-             * @example 020 7112 8019
+             * @example 07700 900000
              */
             national_format: string;
             /**
              * @description Phone number formatted to international standard
-             * @example 442071128019
+             * @example +44 7700 900000
              */
             international_format: string;
             /**
@@ -9228,7 +9239,7 @@ export interface components {
          *
          *     Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses.
          *
-         *     Set `remove_firm=true` to enable.
+         *     Set to `true` to enable.
          *
          *     Firm fields and the `native` record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
          */
@@ -9274,7 +9285,7 @@ export interface components {
          *
          *     Biases search based on approximate geolocation of IP address.
          *
-         *     Set `bias_ip=true` to enable.
+         *     Set to `true` to enable.
          */
         BiasIpParam: "true";
         /**
@@ -9291,7 +9302,7 @@ export interface components {
         /**
          * @description **Filter by postal code**
          *
-         *     Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP. For UK addresses use `postcode`.
+         *     Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP.
          * @example 94102-1234
          */
         PostalCodeParam: string;
@@ -9312,7 +9323,7 @@ export interface components {
         /**
          * @description **Filter by city**
          *
-         *     Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses. For UK addresses use `post_town`.
+         *     Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses.
          * @example San Francisco
          */
         CityParam: string;
@@ -9405,9 +9416,9 @@ export interface components {
          */
         CountryIsoParam: string;
         /**
-         * @description **Bias by Country**
-         *     Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-         *     Bias by multiple countries with a comma separated list. E.g. `GBR,IRL`
+         * @description **Bias by country ISO code**
+         *     Boost addresses in the given country, as a 3 letter ISO 3166-1 code.
+         *     Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
          * @example GBR
          */
         BiasCountryIsoParam: string;
@@ -9783,7 +9794,7 @@ export interface operations {
                  *
                  *     Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses.
                  *
-                 *     Set `remove_firm=true` to enable.
+                 *     Set to `true` to enable.
                  *
                  *     Firm fields and the `native` record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
                  */
@@ -9804,29 +9815,29 @@ export interface operations {
                     /**
                      * @description Address input to verify.
                      *
-                     *     If submitting a freeform address verification query, enter the full address. E.g. `query=123 Main St, Springfield, CO, 81073`
+                     *     For a freeform query, enter the full address, e.g. `1010 Cauthen Ln, Alamogordo, NM 88310`.
                      *
                      *     Otherwise, query can be accompanied with the following address components:
                      *     - `zip_code`
                      *     - `city` and `state`
                      *
-                     *     If you supply `zip_code`, or `city` and `state`, omit that information from `query` and use it for the first address line only. E.g. `query=123 Main St`
-                     * @example 123 Main St, Springfield, CO 81073
+                     *     If you supply `zip_code`, or `city` and `state`, omit that information from `query` and use it for the first address line only, e.g. `1010 Cauthen Ln`.
+                     * @example 1010 Cauthen Ln, Alamogordo, NM 88310
                      */
                     query: string;
                     /**
-                     * @description Specify the ZIP code of an address. The following formats are accepted: `81073-1119`, `810731119`, `81073`.
-                     * @example 81073-1119
+                     * @description Specify the ZIP code of an address. The following formats are accepted: `88310-5631`, `883105631`, `88310`.
+                     * @example 88310-5631
                      */
                     zip_code?: string;
                     /**
                      * @description City of an address.
-                     * @example Springfield
+                     * @example Alamogordo
                      */
                     city?: string;
                     /**
                      * @description State of an address. For the US, use the 2-letter state abbreviation.
-                     * @example CO
+                     * @example NM
                      */
                     state?: string;
                 };
@@ -9913,7 +9924,7 @@ export interface operations {
                  *
                  *     Biases search based on approximate geolocation of IP address.
                  *
-                 *     Set `bias_ip=true` to enable.
+                 *     Set to `true` to enable.
                  */
                 bias_ip?: components["parameters"]["BiasIpParam"];
                 /**
@@ -9930,7 +9941,7 @@ export interface operations {
                 /**
                  * @description **Filter by postal code**
                  *
-                 *     Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP. For UK addresses use `postcode`.
+                 *     Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP.
                  * @example 94102-1234
                  */
                 postal_code?: components["parameters"]["PostalCodeParam"];
@@ -9951,7 +9962,7 @@ export interface operations {
                 /**
                  * @description **Filter by city**
                  *
-                 *     Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses. For UK addresses use `post_town`.
+                 *     Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses.
                  * @example San Francisco
                  */
                 city?: components["parameters"]["CityParam"];
@@ -10102,7 +10113,7 @@ export interface operations {
                  *
                  *     Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses.
                  *
-                 *     Set `remove_firm=true` to enable.
+                 *     Set to `true` to enable.
                  *
                  *     Firm fields and the `native` record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
                  */
@@ -10163,7 +10174,7 @@ export interface operations {
                  * @example ak_test
                  */
                 api_key?: components["parameters"]["ApiKeyParam"];
-                /** @description Specifies the place to query. Can be shortened to `q=` */
+                /** @description Specifies the place to query. `q` is accepted as an alias. */
                 query?: string;
                 /**
                  * @description **Filter by Country**
@@ -10175,9 +10186,9 @@ export interface operations {
                  */
                 country_iso?: components["parameters"]["CountryIsoParam"];
                 /**
-                 * @description **Bias by Country**
-                 *     Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-                 *     Bias by multiple countries with a comma separated list. E.g. `GBR,IRL`
+                 * @description **Bias by country ISO code**
+                 *     Boost addresses in the given country, as a 3 letter ISO 3166-1 code.
+                 *     Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
                  * @example GBR
                  */
                 bias_country_iso?: components["parameters"]["BiasCountryIsoParam"];
@@ -10195,7 +10206,7 @@ export interface operations {
                  *
                  *     Biases search based on approximate geolocation of IP address.
                  *
-                 *     Set `bias_ip=true` to enable.
+                 *     Set to `true` to enable.
                  */
                 bias_ip?: components["parameters"]["BiasIpParam"];
             };
@@ -10318,7 +10329,7 @@ export interface operations {
                  * @example 5
                  */
                 limit?: components["parameters"]["LimitParam"];
-                /** @description Filter results by licensee name. Can be shortened to `q=` */
+                /** @description Filter results by licensee name. `q` is accepted as an alias. */
                 query?: string;
             };
             header?: never;
@@ -11019,7 +11030,7 @@ export interface operations {
                  * @example ak_test
                  */
                 api_key?: components["parameters"]["ApiKeyParam"];
-                /** @description Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, UK phone numbers should be prefixed with `+44`, `44` or `0044`. */
+                /** @description Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, US phone numbers should be prefixed with `+1`, `1` or `001`. */
                 query: string;
                 /**
                  * @description When set to `true`, the API retrieves and populates the current network of the phone number.
